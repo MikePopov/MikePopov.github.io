@@ -1,8 +1,7 @@
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
-  // TODO: replace with the real domain before deploying (used for RSS + canonical URLs)
-  site: 'https://mpopov.dev',
+  site: 'https://mikepopov.github.io',
   markdown: {
     shikiConfig: {
       themes: {

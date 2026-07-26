@@ -31,8 +31,9 @@ Body in markdown.
 The newest non-draft post is automatically highlighted with a frame on the
 homepage. `draft: true` hides a post everywhere.
 
-## Before deploying
+## Deploying
 
-Set the real domain in `astro.config.mjs` (`site:`) — it's used for RSS and
-canonical URLs. The output is fully static; any static host works
-(GitHub Pages, Netlify, Cloudflare Pages).
+Live at https://mikepopov.github.io/ — every push to `main` triggers the
+GitHub Actions workflow (`.github/workflows/deploy.yml`), which builds the
+site and deploys it to GitHub Pages. If the domain ever changes, update
+`site:` in `astro.config.mjs` (used for RSS and canonical URLs).
