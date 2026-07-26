@@ -1,0 +1,130 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+const path = Astro.url.pathname;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta name="theme-color" content="#202020" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href={new URL(path, Astro.site)} />
+    <link rel="alternate" type="application/rss+xml" title="Michael Popov" href="/rss.xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&display=swap"
+    />
+    <script is:inline>
+      // apply saved/system theme before first paint to avoid a flash
+      (function () {
+        var media = window.matchMedia('(prefers-color-scheme: light)');
+        function saved() {
+          try {
+            return localStorage.getItem('blog-theme');
+          } catch (e) {
+            return null;
+          }
+        }
+        function apply(light) {
+          document.documentElement.classList.toggle('light', light);
+        }
+        var choice = saved();
+        apply(choice === 'light' || (!choice && media.matches));
+        media.addEventListener('change', function (e) {
+          if (!saved()) apply(e.matches);
+        });
+      })();
+    </script>
+  </head>
+  <body>
+    <div class="doc">
+      <header>
+        <a class="wordmark" href="/" aria-label="Home"
+          ><span class="sigil">▪</span> michael popov</a
+        >
+        <nav aria-label="Primary">
+          <a href="/" aria-current={path === '/' ? 'page' : undefined}>Blog</a>
+          <a href="/rss.xml">RSS</a>
+          <a href="https://github.com/mishayouknowme" target="_blank" rel="noopener">GitHub</a>
+        </nav>
+      </header>
+
+      <slot />
+
+      <footer>
+        <span>© 2026 Michael Popov</span>
+        <a href="https://github.com/mishayouknowme" target="_blank" rel="noopener">GitHub</a>
+        <button class="theme" id="themeToggle" aria-label="Toggle color scheme" title="Toggle color scheme">
+          <svg viewBox="0 0 14 14" aria-hidden="true">
+            <circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1"></circle>
+            <path d="M7 1.5 A5.5 5.5 0 0 0 7 12.5 Z" fill="currentColor"></path>
+          </svg>
+        </button>
+      </footer>
+    </div>
+
+    <script is:inline>
+      // three-state theme toggle: auto → light → dark → auto
+      (function () {
+        var KEY = 'blog-theme';
+        var media = window.matchMedia('(prefers-color-scheme: light)');
+        var btn = document.getElementById('themeToggle');
+        if (!btn) return;
+
+        var icons = {
+          auto: '<svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1"/><path d="M7 1.5 A5.5 5.5 0 0 0 7 12.5 Z" fill="currentColor"/></svg>',
+          light: '<svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1"/></svg>',
+          dark: '<svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="currentColor" stroke="currentColor" stroke-width="1"/></svg>',
+        };
+        var labels = {
+          auto: 'Theme: auto (follows system)',
+          light: 'Theme: light',
+          dark: 'Theme: dark',
+        };
+
+        function current() {
+          try {
+            var v = localStorage.getItem(KEY);
+            return v === 'light' || v === 'dark' ? v : 'auto';
+          } catch (e) {
+            return 'auto';
+          }
+        }
+        function render(mode) {
+          btn.innerHTML = icons[mode];
+          btn.setAttribute('aria-label', labels[mode]);
+          btn.setAttribute('title', labels[mode]);
+        }
+
+        render(current());
+        btn.addEventListener('click', function () {
+          var next = { auto: 'light', light: 'dark', dark: 'auto' }[current()];
+          try {
+            if (next === 'auto') localStorage.removeItem(KEY);
+            else localStorage.setItem(KEY, next);
+          } catch (e) {}
+          document.documentElement.classList.toggle(
+            'light',
+            next === 'light' || (next === 'auto' && media.matches)
+          );
+          render(next);
+        });
+      })();
+    </script>
+  </body>
+</html>

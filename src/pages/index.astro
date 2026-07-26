@@ -1,0 +1,53 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+
+const fmt = (d: Date) =>
+  d
+    .toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' })
+    .toUpperCase();
+---
+
+<Base
+  title="Michael Popov | QA, automation, agents"
+  description="Notes on QA automation, testing infrastructure, and AI agents that help ship software."
+>
+  <div class="mission">
+    <p>
+      I'm a QA automation engineer. I write about testing infrastructure, state
+      graphs, flaky tests, and teaching AI agents to do quality work — the
+      unglamorous machinery that lets software ship without fear.<span
+        class="cursor"
+        aria-hidden="true"></span>
+    </p>
+  </div>
+
+  <h2 id="writing">WRITING</h2>
+  {
+    posts.map((post, i) => (
+      <a class:list={['pub', { 'pub--new': i === 0 }]} href={`/blog/${post.id}/`}>
+        <div class="pub__head">
+          <span class="pub__title">{post.data.title}</span>
+          <span class="pub__date">{fmt(post.data.date)}</span>
+        </div>
+        <p>{post.data.description}</p>
+      </a>
+    ))
+  }
+
+  <h2 id="about">ABOUT</h2>
+  <div class="prose-block">
+    <p>
+      QA automation engineer at Tools for Humanity. I spend my days making test
+      suites trustworthy and my evenings wondering why they aren't. Opinions
+      here are my own.
+    </p>
+    <p>
+      Elsewhere: <a href="https://github.com/mishayouknowme" target="_blank" rel="noopener">GitHub</a>.
+    </p>
+  </div>
+</Base>
